@@ -1,0 +1,249 @@
+APP-02 - DOCUMENTACAO DO GERENCIADOR DE TAREFAS
+================================================
+
+1. VISAO GERAL
+---------------
+
+O app-02 e uma aplicacao grafica desktop para gerenciamento de tarefas. O projeto foi
+desenvolvido em C++20 com Qt 6 Widgets e usa CMake com o gerador Ninja. Seu objetivo e
+demonstrar a construcao de um CRUD grafico organizado em classes e varios arquivos.
+
+CRUD significa:
+
+- Create: cadastrar uma nova tarefa.
+- Read: consultar as tarefas na tabela principal.
+- Update: abrir uma tarefa existente e alterar seus dados.
+- Delete: excluir uma tarefa apos confirmacao do usuario.
+
+
+2. TECNOLOGIAS
+--------------
+
+- Linguagem: C++20.
+- Interface grafica: Qt 6 Widgets.
+- Configuracao de build: CMake.
+- Executor de build: Ninja.
+- Compilador: GCC/G++.
+- Persistencia: arquivo CSV chamado tasks-data.csv.
+- Gerenciamento de memoria visual: sistema de objetos pai/filho do Qt.
+
+O projeto nao usa Qt Designer nem arquivos .ui. A interface e criada em C++, o que
+torna explicita a construcao dos widgets, layouts e conexoes entre eventos e acoes.
+
+
+3. FUNCIONALIDADES
+------------------
+
+- Cadastro de tarefa por formulario modal.
+- Campos de titulo, descricao, prioridade, status e prazo.
+- Validacao do titulo obrigatorio.
+- Listagem em uma QTableWidget com linhas alternadas e ordenacao por coluna.
+- Selecao da linha inteira.
+- Edicao pelo botao "Editar selecionada".
+- Edicao por clique duplo em qualquer celula da linha.
+- Exclusao com caixa de confirmacao.
+- Contador de tarefas totais, concluidas e em aberto.
+- Mensagens de erro de leitura ou gravacao.
+- Gravacao automatica depois de incluir, editar ou excluir.
+
+
+4. MODELO DE DADOS
+------------------
+
+A estrutura Task representa uma tarefa e possui:
+
+- id: identificador inteiro unico.
+- title: titulo obrigatorio.
+- description: descricao livre.
+- priority: baixa, media ou alta.
+- status: pendente, em andamento ou concluida.
+- dueDate: data prevista para conclusao.
+
+Os enums TaskPriority e TaskStatus evitam valores inconsistentes dentro do programa.
+Funcoes auxiliares convertem esses enums para os textos exibidos e armazenados.
+
+
+5. ARQUITETURA E RESPONSABILIDADES
+---------------------------------
+
+Task
+    Modelo de dados independente da interface. Tambem concentra as conversoes de
+    prioridade e status entre enums e QString.
+
+TaskRepository
+    Responsavel exclusivamente por carregar e salvar tarefas. Converte objetos Task
+    em linhas CSV e linhas CSV em objetos Task. O restante da aplicacao nao precisa
+    conhecer os detalhes do formato CSV e do arquivo tasks-data.csv.
+
+TaskDialog
+    Formulario usado tanto para inclusao quanto para edicao. Na inclusao, os campos
+    comecam com valores padrao. Na edicao, setTask preenche os controles com o registro
+    selecionado. O metodo task devolve os valores atuais como um objeto Task.
+
+MainWindow
+    Janela principal e coordenadora do fluxo. Constroi a tabela e os botoes, carrega
+    os dados, abre o formulario, atualiza a colecao, solicita a persistencia e redesenha
+    a tabela. O ID armazenado em Qt::UserRole permite localizar corretamente a tarefa
+    mesmo quando o usuario ordena visualmente as linhas.
+
+main.cpp
+    Cria QApplication, define os nomes da aplicacao e organizacao, ativa o estilo
+    Fusion quando disponivel, cria MainWindow e inicia o loop de eventos do Qt.
+
+
+6. ESTRUTURA DE DIRETORIOS
+--------------------------
+
+app-02/
+|-- CMakeLists.txt
+|-- README.md
+|-- app-02-projetct-documentatin.txt
+|-- tasks-data.csv
+|-- include/
+|   |-- Task.h
+|   |-- TaskRepository.h
+|   |-- TaskDialog.h
+|   `-- MainWindow.h
+|-- src/
+|   |-- Task.cpp
+|   |-- TaskRepository.cpp
+|   |-- TaskDialog.cpp
+|   |-- MainWindow.cpp
+|   `-- main.cpp
+|-- tests/
+|   `-- TaskRepositoryTests.cpp
+`-- build/                       gerado pelo CMake
+
+
+7. FLUXO DE CADASTRO
+--------------------
+
+1. O usuario clica em "Nova tarefa".
+2. MainWindow cria e executa TaskDialog de forma modal.
+3. O usuario preenche o formulario e clica em "Salvar".
+4. TaskDialog valida se o titulo foi informado.
+5. MainWindow atribui o proximo ID disponivel.
+6. A tarefa e adicionada a colecao QList<Task>.
+7. TaskRepository grava toda a colecao no arquivo CSV tasks-data.csv.
+8. MainWindow atualiza a tabela e os contadores.
+
+
+8. FLUXO DE EDICAO POR CLIQUE NA LINHA
+--------------------------------------
+
+1. O usuario clica duas vezes em uma linha da tabela.
+2. O sinal cellDoubleClicked fornece a linha visual clicada.
+3. MainWindow le o ID guardado em Qt::UserRole na primeira celula.
+4. O objeto correspondente e localizado na colecao, independentemente da ordenacao.
+5. TaskDialog recebe o objeto e apresenta todos os seus dados.
+6. Depois da confirmacao, o registro e substituido, salvo e exibido novamente.
+
+Um clique simples apenas seleciona a linha e habilita os botoes de edicao e exclusao.
+O clique duplo abre o formulario diretamente.
+
+
+9. PERSISTENCIA
+---------------
+
+Os dados sao armazenados em formato CSV no arquivo:
+
+    tasks-data.csv
+
+O arquivo e criado no diretorio de onde o executavel for iniciado. Ao executar
+./build/task_manager de dentro de app-02, o arquivo fica em app-02/tasks-data.csv.
+O caminho efetivo e informado temporariamente na barra de status depois de cada
+gravacao. Se o arquivo ainda nao existir, o programa inicia com uma tabela vazia.
+
+O cabecalho possui seis colunas:
+
+    id,title,description,priority,status,due_date
+
+Campos textuais sao delimitados por aspas. Aspas internas sao duplicadas conforme a
+convencao CSV, permitindo virgulas, aspas e quebras de linha nos textos. A gravacao usa
+QSaveFile, que substitui o arquivo somente depois que todo o novo conteudo foi escrito.
+
+
+10. CONFIGURACAO CMAKE
+----------------------
+
+O CMakeLists.txt:
+
+- Exige CMake 3.20 ou superior.
+- Define C++20 sem extensoes especificas do compilador.
+- Localiza o componente Qt6::Widgets.
+- Usa qt_standard_project_setup e qt_add_executable.
+- Adiciona include/ ao caminho de cabecalhos.
+- Liga o executavel com Qt6::Widgets.
+- Ativa avisos -Wall, -Wextra, -Wpedantic e -Wconversion no GCC e Clang.
+
+
+11. INSTALACAO DAS DEPENDENCIAS NO UBUNTU
+-----------------------------------------
+
+    sudo apt update
+    sudo apt install qt6-base-dev qt6-tools-dev cmake ninja-build g++
+
+qt6-base-dev fornece os cabecalhos, bibliotecas e arquivos CMake necessarios para
+Qt 6 Widgets. qt6-tools-dev adiciona ferramentas de desenvolvimento complementares.
+
+
+12. COMPILACAO E EXECUCAO
+-------------------------
+
+A partir da raiz cplus-plus-start:
+
+    cmake -S app-02 -B app-02/build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+    cmake --build app-02/build
+    ./app-02/build/task_manager
+
+De dentro de app-02:
+
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build
+    ./build/task_manager
+
+
+13. OPERACAO DO SISTEMA
+-----------------------
+
+- Para cadastrar, clique em "Nova tarefa", preencha e salve.
+- Para editar, selecione uma linha e clique em "Editar selecionada".
+- Para editar mais rapidamente, clique duas vezes sobre a linha.
+- Para excluir, selecione uma linha, clique em "Excluir selecionada" e confirme.
+- Para ordenar os registros, clique no titulo de qualquer coluna.
+
+
+14. LICENCIAMENTO DO QT
+-----------------------
+
+Qt possui opcoes de licenciamento comercial e de codigo aberto. Antes de distribuir
+um produto, a empresa deve analisar os modulos utilizados e cumprir integralmente as
+obrigacoes da licenca escolhida. Esta POC nao define a licenca de um produto comercial.
+
+
+15. SITUACAO DO AMBIENTE NO MOMENTO DA CRIACAO
+----------------------------------------------
+
+Na verificacao inicial, o CMake nao encontrou Qt6Widgets instalado no ambiente. O
+pacote foi posteriormente instalado pelo usuario e o pkg-config confirmou Qt 6.10.2.
+O CMake localizou Qt6::Widgets, Threads, OpenGL e os cabecalhos Vulkan. O executavel
+task_manager foi compilado e ligado com sucesso usando GCC/G++ 15.2.0.
+
+
+16. TESTE AUTOMATIZADO DA PERSISTENCIA
+--------------------------------------
+
+TaskRepositoryTests grava duas tarefas em um diretorio temporario, carrega novamente
+o arquivo e compara todos os campos. O teste inclui titulo com aspas e virgula, alem de
+uma descricao com quebra de linha. Isso verifica as regras de escape e leitura do CSV.
+
+Para executar o teste:
+
+    ctest --test-dir app-02/build --output-on-failure
+
+Resultado da validacao em 04/07/2026:
+
+- Compilacao concluida sem erros e sem avisos.
+- Teste task_repository_tests aprovado: 1 de 1.
+- Aplicacao iniciada com a plataforma grafica virtual offscreen.
+- O processo permaneceu ativo no loop de eventos ate o encerramento controlado do teste.

@@ -1,0 +1,591 @@
+DOCUMENTAÇÃO DA CONVERSA — PROJETO C++ PARA VISUALIZAÇÃO DE WIRELOGS
+===================================================================
+
+Data de registro: 04/07/2026
+Diretório: app-03
+
+
+1. OBJETIVO DESTE DOCUMENTO
+---------------------------
+
+Este documento organiza o conhecimento construído durante a conversa sobre C++, Qt,
+CMake, interfaces gráficas e o futuro software de visualização de curvas de wirelogs
+de poços de petróleo.
+
+Ele não é uma transcrição literal. O conteúdo foi reorganizado como referência técnica
+e roteiro de estudo, preservando as decisões, explicações e ideias mais importantes.
+
+
+2. CONTEXTO DO DESENVOLVEDOR
+----------------------------
+
+O desenvolvedor está começando seus estudos em C++ e ainda possui pouco contato com o
+ecossistema da linguagem. Durante a preparação dos primeiros projetos, foram descobertos
+conceitos e ferramentas que normalmente não aparecem quando se aprende apenas a sintaxe:
+
+- Compilador GCC/G++.
+- CMake.
+- Ninja.
+- CTest.
+- Qt 6.
+- Qt Widgets.
+- Qt Designer.
+- Qt Creator.
+- Bibliotecas de gráficos científicos.
+- Organização de projetos em vários arquivos e classes.
+
+Existe uma necessidade futura concreta: apresentar um software desenvolvido em C++ que
+visualize curvas de perfilagem de poços de petróleo. Por isso, os estudos devem evoluir
+de pequenos exemplos para uma prova de conceito relacionada ao domínio de wirelogs.
+
+
+3. EVOLUÇÃO DOS PROJETOS DE ESTUDO
+----------------------------------
+
+O aprendizado foi dividido inicialmente em dois projetos.
+
+app-01
+    Projeto de terminal para testar C++20, orientação a objetos, CMake, Ninja, testes,
+    análise estática e diagnóstico de memória.
+
+app-02
+    Gerenciador gráfico de tarefas desenvolvido com Qt 6 Widgets e CMake. O sistema
+    implementa um CRUD, formulário de cadastro, tabela, edição por clique duplo,
+    exclusão e persistência em arquivo CSV.
+
+app-03
+    Espaço destinado à documentação e à evolução do estudo para visualização de dados
+    de wirelogs. Este documento representa o primeiro artefato do app-03.
+
+
+4. MODELO MENTAL DO ECOSSISTEMA C++
+-----------------------------------
+
+No C++, várias ferramentas colaboram para produzir e validar o programa. Elas não estão
+necessariamente reunidas em uma única solução.
+
+    Código-fonte
+         |
+         v
+    CMakeLists.txt
+         |
+         v
+       CMake
+         |
+         v
+       Ninja
+         |
+         v
+       G++
+         |
+         v
+    Executável ou biblioteca
+
+Responsabilidade de cada parte:
+
+G++
+    Compila o código C++ e gera código de máquina.
+
+CMake
+    Lê o CMakeLists.txt, identifica fontes e dependências e gera as regras de build.
+
+Ninja
+    Executa rapidamente as regras geradas pelo CMake e chama o compilador.
+
+CTest
+    Executa os testes registrados pelo projeto CMake.
+
+GDB
+    Permite depurar a aplicação, pausar a execução e inspecionar variáveis.
+
+ClangFormat
+    Padroniza a formatação do código.
+
+ClangTidy e Cppcheck
+    Realizam análises estáticas e encontram problemas ou oportunidades de melhoria.
+
+Valgrind
+    Ajuda a detectar acessos inválidos e vazamentos de memória.
+
+
+5. RELAÇÃO ENTRE CMAKE E MAVEN
+------------------------------
+
+CMake pode ser comparado ao Maven para formar um modelo mental inicial, mas eles não são
+equivalentes exatos.
+
+    Ecossistema Java              Ecossistema C++
+    ----------------------------  ----------------------------
+    Maven                         CMake
+    pom.xml                       CMakeLists.txt
+    mvn compile                   cmake --build build
+    mvn test                      ctest --test-dir build
+    JAR                           Executável ou biblioteca
+
+Maven concentra build, dependências, testes, empacotamento e publicação. CMake atua
+principalmente como configurador e gerador do processo de build. Em um projeto C++, o
+conjunto CMake + Ninja + G++ + CTest executa parte do trabalho que o Maven concentra.
+
+
+6. QT 6 E QT WIDGETS
+--------------------
+
+Qt 6 é um framework para desenvolvimento de aplicações em C++. Ele oferece componentes
+para interfaces gráficas, arquivos, rede, banco de dados, concorrência, multimídia,
+testes e integração com diferentes sistemas operacionais.
+
+Qt Widgets é a tecnologia tradicional do Qt para aplicações desktop. Ela fornece
+componentes como:
+
+- QWidget.
+- QMainWindow.
+- QPushButton.
+- QLineEdit.
+- QTableWidget.
+- QDialog.
+- QLabel.
+- Layouts horizontais, verticais e de formulário.
+
+Qt Widgets é adequado para sistemas desktop técnicos, ferramentas de engenharia,
+formulários de cadastro e aplicações empresariais tradicionais.
+
+
+7. QT DESIGNER E QT CREATOR
+---------------------------
+
+Qt Designer e Qt Creator possuem funções relacionadas, mas não são a mesma ferramenta.
+
+Qt Designer
+    Editor visual especializado em interfaces Qt Widgets. Permite arrastar componentes,
+    soltar, redimensionar, alinhar, aplicar layouts e editar propriedades. As telas são
+    armazenadas em arquivos XML com extensão .ui.
+
+Qt Creator
+    IDE completa para desenvolvimento Qt. Inclui editor C++, integração com CMake,
+    compilação, execução, depuração, testes, gerenciamento de kits e o editor visual do
+    Qt Widgets Designer integrado.
+
+Comparação aproximada com Delphi:
+
+    Qt Designer  = editor visual de Forms
+    Qt Creator   = IDE completa
+    Qt Framework = biblioteca e infraestrutura usada pela aplicação
+
+No ambiente atual, o Qt Designer pode ser iniciado com:
+
+    /usr/lib/qt6/bin/designer
+
+Também é possível usar VS Code para escrever código e Qt Designer para editar arquivos
+.ui. O CMake, por meio do AUTOUIC, converte os arquivos .ui em código durante o build.
+
+
+8. QT CREATOR E O CICLO DE VIDA DO SOFTWARE
+--------------------------------------------
+
+Qt Creator participa de várias fases do ciclo de desenvolvimento:
+
+- Criação do projeto.
+- Construção da interface.
+- Escrita e navegação do código.
+- Configuração do build.
+- Compilação.
+- Execução.
+- Testes.
+- Depuração.
+- Implantação em dispositivos e plataformas.
+
+Entretanto, Qt Creator não é sozinho uma plataforma completa de ALM ou SDLC. Empresas
+normalmente combinam a IDE com outras ferramentas:
+
+- GitHub ou GitLab para repositórios e revisão de código.
+- Jira para requisitos, tarefas e planejamento.
+- GitHub Actions, GitLab CI ou Jenkins para CI/CD.
+- SonarQube para análise de qualidade.
+- Repositórios de artefatos para distribuição de pacotes.
+- Ferramentas de observabilidade para sistemas em produção.
+
+Qt Creator é profissional e consolidado, mas ocupa um nicho especializado. É usado
+principalmente por equipes que desenvolvem com Qt em desktop, sistemas embarcados,
+automação industrial, automóveis, equipamentos médicos e interfaces técnicas.
+
+Para a carreira, o conhecimento mais transferível é:
+
+1. C++ moderno.
+2. Qt 6.
+3. CMake.
+4. Git.
+5. Testes e depuração.
+6. Qt Creator ou outra IDE como ferramenta de produtividade.
+
+
+9. VISÃO DO SOFTWARE DE WIRELOGS
+--------------------------------
+
+O futuro software apresentará curvas de wireline logs de poços de petróleo. A tela
+principal deverá possuir quatro gráficos verticais lado a lado.
+
+Cada gráfico representa um track. A profundidade do poço será o eixo vertical comum:
+
+- A superfície, com profundidade zero, aparece no topo.
+- A profundidade aumenta de cima para baixo.
+- O fundo do poço aparece na parte inferior.
+- Em um poço com 3200 metros, o topo representa 0 m e a base representa 3200 m.
+
+Representação simplificada:
+
+    Profundidade | Track 1 | Track 2 | Track 3 | Track 4
+    -----------------------------------------------------
+         0 m      |   ╲     |  ╱      |    ╲    | ╱
+                  |    ╲    | ╱       |   ╱     |  ╲
+       500 m      |     ╲   |  ╲      |  ╱      |   ╲
+      1000 m      |    ╱    |   ╲     |   ╲     |  ╱
+         ...      |         |         |         |
+      3200 m      |         fundo do poço       |
+
+
+10. MODELO MATEMÁTICO DAS CURVAS
+--------------------------------
+
+Em um gráfico temporal comum, costuma-se colocar o tempo no eixo X. Em um well log, a
+profundidade deve ser colocada no eixo Y e o valor medido no eixo X.
+
+Cada ponto pode ser representado como:
+
+    QPointF(valorDaCurva, profundidade)
+
+Exemplo conceitual:
+
+    QPointF(45.2, 1000.0)
+
+Esse ponto indica que, na profundidade de 1000 metros, a curva possui valor 45.2.
+
+Como os componentes gráficos geralmente tratam valores maiores de Y como posições mais
+altas ou usam eixos matemáticos convencionais, poderá ser necessário inverter a
+orientação visual do eixo de profundidade.
+
+
+11. ORGANIZAÇÃO DOS QUATRO TRACKS
+---------------------------------
+
+Os quatro gráficos devem compartilhar a profundidade, mas podem ter escalas horizontais
+diferentes.
+
+Exemplo:
+
+Track 1
+    Gamma Ray, Caliper ou curvas correlatas.
+
+Track 2
+    Resistividade, possivelmente com escala logarítmica.
+
+Track 3
+    Densidade e porosidade neutrônica, inclusive com mais de uma curva sobreposta.
+
+Track 4
+    Sônico ou outras curvas definidas pelo projeto.
+
+Essa distribuição ainda é uma sugestão. Os nomes, unidades, escalas e agrupamentos
+deverão ser definidos pelos requisitos reais e pelos dados fornecidos para a apresentação.
+
+
+12. FUNCIONALIDADES GRÁFICAS IMPORTANTES
+----------------------------------------
+
+Uma primeira versão útil deverá considerar:
+
+- Quatro tracks lado a lado.
+- Uma ou várias curvas em cada track.
+- Cabeçalho com nome, cor, unidade e escala da curva.
+- Eixo de profundidade compartilhado.
+- Escalas horizontais independentes.
+- Escalas lineares e logarítmicas.
+- Zoom vertical sincronizado.
+- Rolagem sincronizada pela profundidade.
+- Cursor horizontal atravessando todos os tracks.
+- Exibição dos valores das curvas na profundidade apontada.
+- Grade principal e subdivisões.
+- Tratamento de valores ausentes.
+- Cores e espessuras configuráveis.
+- Abertura de arquivos de dados.
+- Capacidade de lidar com muitos pontos sem travamentos.
+
+
+13. SINCRONIZAÇÃO ENTRE OS GRÁFICOS
+-----------------------------------
+
+A sincronização é uma das regras centrais do visualizador.
+
+Quando o usuário ampliar o intervalo de 1000 m a 1500 m em um track, os outros três
+tracks deverão exibir exatamente o mesmo intervalo de profundidade. O mesmo vale para
+rolagem e cursor.
+
+Modelo de estado compartilhado:
+
+    DepthViewport
+    - profundidadeInicialVisível
+    - profundidadeFinalVisível
+    - profundidadeDoCursor
+
+Os quatro componentes de gráfico observam esse estado. Uma alteração em qualquer track
+é propagada aos demais, mantendo as curvas verticalmente alinhadas.
+
+
+14. BIBLIOTECAS DE GRÁFICOS AVALIADAS
+-------------------------------------
+
+Qt Graphs
+    Solução gráfica atual do Qt para gráficos 2D e 3D. Oferece linhas, áreas, dispersão
+    e aceleração gráfica. Sua abordagem moderna é fortemente ligada ao Qt Quick/QML.
+
+Qt Charts
+    Biblioteca conhecida e fácil de usar, mas foi depreciada no Qt 6.10. Para novos
+    projetos, a recomendação oficial é Qt Graphs.
+
+Qwt
+    Biblioteca de widgets para aplicações técnicas e científicas. Possui curvas 2D,
+    escalas, grades, marcadores, zoom e seleção. Integra-se naturalmente com Qt Widgets
+    e é uma candidata prática para a primeira prova de conceito.
+
+QCustomPlot
+    Biblioteca popular para gráficos interativos em Qt. Pode ser simples de integrar,
+    mas seu licenciamento e sua adequação ao produto empresarial devem ser avaliados.
+
+Renderização própria com QPainter ou OpenGL
+    Oferece controle completo sobre tracks e desempenho, porém exige mais desenvolvimento,
+    testes e conhecimento gráfico. Não é a melhor escolha para a primeira POC.
+
+Direção sugerida para o primeiro protótipo:
+
+    Qt 6 Widgets + Qwt + CMake
+
+Antes de assumir essa combinação como arquitetura definitiva, deve ser construída uma
+POC com dados representativos e deve-se medir desempenho, flexibilidade e licenciamento.
+
+
+15. FORMATOS DE DADOS
+---------------------
+
+CSV
+    Adequado para a primeira POC por ser simples de criar, ler e inspecionar.
+
+Exemplo:
+
+    DEPTH,GR,RHOB,NPHI,RT
+    0.0,45.2,2.41,0.18,12.5
+    0.5,46.8,2.39,0.19,13.1
+    1.0,44.9,2.43,0.17,11.8
+
+LAS
+    Log ASCII Standard, formato utilizado para troca de dados de perfilagem. O LAS 2.0
+    permanece amplamente empregado e organiza informações do poço, descrições das curvas,
+    unidades, valores nulos e dados normalmente indexados por profundidade.
+
+Para o protótipo, pode-se começar com CSV. Depois que a renderização e a sincronização
+estiverem funcionando, deve-se adicionar um leitor LAS separado da camada gráfica.
+
+
+16. MODELO DE DOMÍNIO SUGERIDO
+------------------------------
+
+Well
+    Representa o poço, sua identificação, profundidade inicial e profundidade final.
+
+LogCurve
+    Representa uma curva, incluindo mnemônico, descrição, unidade, cor, escala e pontos.
+
+LogSample
+    Representa uma leitura formada por profundidade e valor.
+
+Track
+    Define quais curvas aparecem juntas e qual escala horizontal será utilizada.
+
+WellLogDocument
+    Agrega o poço, as curvas carregadas e a configuração dos tracks.
+
+DepthViewport
+    Mantém o intervalo de profundidade e o cursor compartilhados pelos gráficos.
+
+LasReader
+    Interpreta arquivos LAS e cria objetos do domínio.
+
+CsvLogReader
+    Interpreta arquivos CSV usados na POC.
+
+WellLogPlotWidget
+    Componente visual responsável por apresentar um track.
+
+MainWindow
+    Coordena menus, abertura de arquivos, layout dos quatro tracks e comandos do usuário.
+
+
+17. SEPARAÇÃO EM CAMADAS
+------------------------
+
+Uma organização inicial pode seguir:
+
+    app-03/
+    |-- CMakeLists.txt
+    |-- README.md
+    |-- documentation/
+    |-- include/
+    |   |-- domain/
+    |   |-- data/
+    |   `-- ui/
+    |-- src/
+    |   |-- domain/
+    |   |-- data/
+    |   `-- ui/
+    |-- forms/
+    |-- resources/
+    |-- samples/
+    `-- tests/
+
+Camada domain
+    Contém Well, LogCurve, LogSample, Track e regras independentes da interface.
+
+Camada data
+    Contém leitores CSV/LAS e tratamento dos dados ausentes.
+
+Camada ui
+    Contém MainWindow, os quatro tracks, controles e sincronização visual.
+
+Essa separação permite testar a leitura e o domínio sem abrir uma janela gráfica.
+
+
+18. PLANO DE IMPLEMENTAÇÃO EM ETAPAS
+------------------------------------
+
+Etapa 1 — Dados artificiais
+    Criar um CSV pequeno com profundidade e quatro curvas simuladas.
+
+Etapa 2 — Leitor CSV
+    Ler os dados, validar as colunas e criar objetos LogCurve.
+
+Etapa 3 — Um único track
+    Apresentar uma curva com valor no eixo X e profundidade no eixo Y.
+
+Etapa 4 — Orientação da profundidade
+    Garantir que a superfície apareça no topo e a profundidade aumente para baixo.
+
+Etapa 5 — Quatro tracks
+    Criar quatro componentes lado a lado com escalas horizontais independentes.
+
+Etapa 6 — Sincronização
+    Sincronizar zoom, rolagem e intervalo de profundidade.
+
+Etapa 7 — Cursor compartilhado
+    Exibir uma linha horizontal e os valores das curvas na profundidade selecionada.
+
+Etapa 8 — Configuração visual
+    Implementar cores, unidades, nomes, espessuras e escalas lineares/logarítmicas.
+
+Etapa 9 — Arquivos LAS
+    Implementar importação LAS 2.0 sem misturar o parser com os widgets.
+
+Etapa 10 — Desempenho
+    Testar arquivos grandes, reduzir pontos apenas para renderização e medir fluidez.
+
+Etapa 11 — Apresentação
+    Criar dados demonstrativos, fluxo de navegação e roteiro para explicar a solução.
+
+
+19. PRIMEIRA POC RECOMENDADA
+----------------------------
+
+A primeira versão não deve tentar reproduzir um sistema comercial completo. Ela pode
+demonstrar apenas:
+
+- Carregamento de um CSV.
+- Quatro curvas em tracks separados.
+- Profundidade de 0 a 3200 m.
+- Zoom e rolagem sincronizados.
+- Cursor de profundidade.
+- Identificação e unidade de cada curva.
+
+Essa POC já demonstra domínio de C++, Qt, CMake, leitura de dados, modelagem orientada a
+objetos e visualização técnica. Recursos adicionais podem ser incluídos depois que essa
+base estiver estável.
+
+
+20. RISCOS E PONTOS QUE PRECISAM SER DEFINIDOS
+----------------------------------------------
+
+- Quais curvas serão exibidas em cada track?
+- Quantas curvas podem existir simultaneamente?
+- Qual é o maior número esperado de amostras?
+- Os dados chegarão por arquivo ou em tempo real?
+- O formato inicial será CSV, LAS 2.0, LAS 3.0 ou outro?
+- Quais unidades de profundidade serão aceitas: metros, pés ou ambas?
+- Será necessário converter unidades?
+- Quais tracks usam escala logarítmica?
+- O usuário poderá alterar a distribuição das curvas?
+- Será necessário imprimir ou exportar imagens/PDF?
+- O produto será apenas demonstrativo ou evoluirá para uso comercial?
+- Quais restrições de licenciamento existem para as bibliotecas gráficas?
+- Quais sistemas operacionais deverão ser suportados?
+
+Essas respostas influenciam a biblioteca gráfica, o modelo de dados, a arquitetura e os
+testes de desempenho.
+
+
+21. ESTRATÉGIA DE APRENDIZADO
+-----------------------------
+
+Não é necessário estudar todo o C++ antes de trabalhar na POC. O projeto pode funcionar
+como fio condutor para aprender os conceitos no momento em que se tornam necessários.
+
+Ordem sugerida:
+
+1. Classes, objetos, construtores e encapsulamento.
+2. Referências, ponteiros inteligentes e tempo de vida dos objetos.
+3. Containers como std::vector e QList.
+4. CMake e organização em bibliotecas/targets.
+5. Sinais, slots e modelo de objetos do Qt.
+6. Qt Widgets e layouts.
+7. Leitura e validação de arquivos.
+8. Gráficos 2D e sistemas de coordenadas.
+9. Testes automatizados.
+10. Desempenho e processamento de grandes volumes.
+
+O objetivo não é memorizar todas as APIs. O objetivo é construir um modelo mental que
+permita entender o caminho dos dados:
+
+    arquivo -> parser -> objetos do domínio -> tracks -> curvas na tela
+
+
+22. REFERÊNCIAS CONSULTADAS
+---------------------------
+
+Qt Creator — visão geral
+    https://doc.qt.io/qtcreator/creator-overview.html
+
+Qt 6 — documentação
+    https://doc.qt.io/qt-6/
+
+Qt Graphs
+    https://doc.qt.io/qt-6/qtgraphs-index.html
+
+Mudanças do Qt 6.10 e depreciação do Qt Charts
+    https://doc.qt.io/qt-6.11/whatsnew610.html
+
+Qwt — Qt Widgets for Technical Applications
+    https://qwt.sourceforge.io/index.html
+
+LAS 2.0 — Canadian Well Logging Society
+    https://www.cwls.org/wp-content/uploads/2017/02/Las2_Update_Jan2017.pdf
+
+LAS 3.0 — Canadian Well Logging Society
+    https://www.cwls.org/wp-content/uploads/2014/09/LAS_3_File_Structure.pdf
+
+
+23. CONCLUSÃO
+-------------
+
+O projeto de wirelogs é uma oportunidade concreta para aprender o ecossistema C++ de
+forma aplicada. A solução pode ser construída com C++20, Qt 6, CMake e uma biblioteca
+de gráficos técnicos, mantendo domínio, leitura de dados e interface separados.
+
+O primeiro marco deve ser pequeno e verificável: carregar dados simulados, apresentar
+quatro tracks com profundidade crescente para baixo e sincronizar sua navegação. Depois
+disso, o sistema poderá evoluir para LAS, grandes volumes de dados, escalas especializadas
+e recursos próprios do domínio de perfilagem de poços.

@@ -1,0 +1,280 @@
+PROJETO C++ - REQUISITOS E CONFIGURACOES DO AMBIENTE
+====================================================
+
+Data do levantamento: 04/07/2026
+Ultima atualizacao desta etapa: 04/07/2026
+Sistema operacional: Ubuntu 26.04 LTS (Resolute Raccoon)
+Diretorio do projeto:
+/home/wolf/Documentos/desenvolvimento/ivy/cplus-plus-start
+Editor identificado: Visual Studio Code instalado via Snap
+
+
+1. OBJETIVO DESTA ETAPA
+-----------------------
+
+Preparar um ambiente enxuto e produtivo para desenvolver uma prova de
+conceito (POC) em C++, incluindo compilacao, configuracao do build,
+depuracao, formatacao, analise estatica e diagnostico de memoria.
+
+
+2. FERRAMENTAS QUE JA ESTAVAM INSTALADAS
+-----------------------------------------
+
+- build-essential 12.12ubuntu2.26.04.1
+- GCC/G++ 15.2.0
+- GNU Make 4.4.1
+- GDB 17.1
+- Git 2.53.0
+- pkg-config 2.5.1
+- Visual Studio Code (Snap)
+
+
+3. PACOTES INSTALADOS NESTA ETAPA
+----------------------------------
+
+- build-essential: compilador e ferramentas basicas de compilacao.
+- cmake: configuracao e geracao do processo de build.
+- ninja-build: executor de builds rapido, utilizado com CMake.
+- gdb: depurador para programas compilados com GCC.
+- clang-format: formatacao automatica do codigo-fonte.
+- clang-tidy: analise estatica e sugestoes de modernizacao do C++.
+- cppcheck: analise estatica complementar.
+- valgrind: deteccao de vazamentos e erros de acesso a memoria.
+- ccache: cache de compilacao para acelerar recompilacoes.
+- git: controle de versao.
+- pkg-config: localizacao e configuracao de bibliotecas instaladas.
+
+Comandos para atualizar o indice de pacotes e instalar as ferramentas:
+
+    sudo apt update
+    sudo apt install -y \
+      build-essential \
+      cmake \
+      ninja-build \
+      gdb \
+      clang-format \
+      clang-tidy \
+      cppcheck \
+      valgrind \
+      ccache \
+      git \
+      pkg-config
+
+Instalacao conferida depois da execucao dos comandos:
+
+- CMake 4.2.3
+- Ninja 1.13.2
+- clang-format 21.1.6
+- clang-tidy 21.1.6
+- Cppcheck 2.19.0
+- Valgrind 3.26.0
+- ccache 4.12.3
+
+
+4. COMPILADOR E PADRAO DO PROJETO
+----------------------------------
+
+Compilador C++ padrao: GCC/G++ 15.2.0
+Executavel selecionado: /usr/bin/g++
+Comando alternativo do sistema: /usr/bin/c++
+Destino real de /usr/bin/c++: /usr/bin/x86_64-linux-gnu-g++-15
+Padrao da linguagem: C++20
+Sistema de configuracao: CMake
+Gerador de build preferencial: Ninja
+Depurador padrao: GDB
+
+O compilador Clang nao foi instalado como compilador alternativo. As
+ferramentas clang-format e clang-tidy serao usadas somente para formatacao
+e analise estatica. Todo binario do projeto sera compilado inicialmente
+com GCC/G++.
+
+Quando o arquivo CMakeLists.txt for criado, o C++20 devera ser declarado
+explicitamente. A primeira configuracao manual do build podera usar:
+
+    cmake -S . -B build -G Ninja \
+      -DCMAKE_CXX_COMPILER=/usr/bin/g++ \
+      -DCMAKE_BUILD_TYPE=Debug
+
+Esse comando ainda nao deve ser executado, pois o projeto e o arquivo
+CMakeLists.txt ainda serao criados.
+
+
+5. EXTENSOES DO VISUAL STUDIO CODE
+-----------------------------------
+
+Extensao oficial principal:
+
+    code --install-extension ms-vscode.cpptools-extension-pack
+
+O C/C++ Extension Pack fornece suporte para edicao, IntelliSense,
+depuracao e integracao com CMake.
+
+Extensoes opcionais de produtividade:
+
+    code --install-extension EditorConfig.EditorConfig
+    code --install-extension usernamehw.errorlens
+
+- EditorConfig: mantem configuracoes de estilo consistentes no projeto.
+- Error Lens: exibe erros e avisos diretamente nas linhas do editor.
+
+Extensoes confirmadas no diretorio do VS Code:
+
+- EditorConfig 0.18.2
+- CMake Tools 1.23.52
+- C/C++ 1.32.2
+- C/C++ Extension Pack 1.5.1
+- C/C++ Themes 2.0.0
+- Error Lens 3.28.0
+
+Depois da instalacao, fechar e abrir novamente o Visual Studio Code.
+
+
+6. VERIFICACAO DA INSTALACAO
+----------------------------
+
+Executar os comandos abaixo e confirmar que todos apresentam uma versao:
+
+    g++ --version
+    cmake --version
+    ninja --version
+    gdb --version
+    clang-format --version
+    clang-tidy --version
+    cppcheck --version
+    valgrind --version
+    ccache --version
+
+Para listar as extensoes instaladas no VS Code:
+
+    code --list-extensions
+
+
+7. BIBLIOTECAS DO PROJETO
+-------------------------
+
+Nenhuma biblioteca especifica, como Boost, Qt, OpenCV ou uma biblioteca
+para JSON, foi instalada nesta etapa. Essas dependencias serao escolhidas
+quando o objetivo e os requisitos tecnicos da POC forem definidos.
+
+Essa decisao evita instalar dependencias desnecessarias e criar
+acoplamento antes da definicao da arquitetura do projeto.
+
+
+8. SITUACAO ATUAL
+-----------------
+
+- O ambiente e as ferramentas existentes foram levantados.
+- Os comandos de instalacao foram executados manualmente pelo usuario.
+- Todos os pacotes de desenvolvimento recomendados foram encontrados no
+  sistema depois da instalacao.
+- As extensoes recomendadas foram encontradas no diretorio do VS Code.
+- GCC/G++ 15.2.0 foi definido como compilador padrao do projeto.
+- C++20 foi definido como o padrao inicial da linguagem.
+- CMake com Ninja foi definido como o fluxo padrao de build.
+- GDB foi definido como o depurador padrao.
+- A tentativa automatizada de atualizar o APT nao foi concluida porque
+  a autorizacao administrativa foi recusada; nenhuma alteracao foi feita
+  no sistema por essa tentativa.
+- O usuario realizou a instalacao posteriormente pelo proprio terminal.
+- O Visual Studio Code pode ser reiniciado para carregar todas as
+  extensoes instaladas.
+
+
+9. PROJETO DE VALIDACAO CRIADO
+------------------------------
+
+Foi criado um pequeno gerenciador de tarefas para confirmar, na pratica,
+o funcionamento do ambiente C++. Todo o projeto esta localizado em:
+
+    /home/wolf/Documentos/desenvolvimento/ivy/cplus-plus-start/app-01
+
+Durante a organizacao, os arquivos foram inicialmente criados na raiz do
+workspace. Esse posicionamento foi corrigido: codigo-fonte, cabecalhos,
+testes, configuracoes e diretorio de build foram movidos para app-01.
+
+A raiz do workspace passou a conter somente:
+
+    app-01/
+    requisitos-configuracoes.txt
+
+
+10. ESTRUTURA DO APP-01
+-----------------------
+
+    app-01/
+    |-- CMakeLists.txt
+    |-- README.md
+    |-- include/
+    |   |-- Task.hpp
+    |   |-- FeatureTask.hpp
+    |   |-- BugTask.hpp
+    |   |-- Project.hpp
+    |   `-- ConsoleReport.hpp
+    |-- src/
+    |   |-- Task.cpp
+    |   |-- FeatureTask.cpp
+    |   |-- BugTask.cpp
+    |   |-- Project.cpp
+    |   |-- ConsoleReport.cpp
+    |   `-- main.cpp
+    |-- tests/
+    |   `-- ProjectTests.cpp
+    `-- build/
+
+O projeto demonstra os seguintes conceitos de orientacao a objetos:
+
+- Encapsulamento dos dados e das operacoes de cada classe.
+- Heranca a partir da classe abstrata Task.
+- Polimorfismo com FeatureTask e BugTask.
+- Composicao entre Project e suas tarefas.
+- Separacao entre dominio e apresentacao com ConsoleReport.
+- Gerenciamento automatico de memoria com std::unique_ptr.
+- Validacao de regras de negocio por meio de excecoes.
+
+
+11. CONFIGURACAO, BUILD E EXECUCAO
+----------------------------------
+
+Comandos executados a partir da raiz cplus-plus-start:
+
+    cmake --fresh -S app-01 -B app-01/build -G Ninja \
+      -DCMAKE_CXX_COMPILER=/usr/bin/g++ \
+      -DCMAKE_BUILD_TYPE=Debug \
+      -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+    cmake --build app-01/build
+    ./app-01/build/project_app
+
+O CMake gera dois executaveis:
+
+- project_app: aplicacao demonstrativa executada no terminal.
+- project_tests: verificacoes automatizadas das regras do projeto.
+
+
+12. VALIDACOES REALIZADAS
+-------------------------
+
+O projeto foi configurado e compilado com GCC/G++ 15.2.0, C++20, CMake
+e Ninja. As seguintes verificacoes foram concluidas:
+
+- Compilacao completa sem erros ou avisos do compilador.
+- Formatacao validada com clang-format.
+- Analise estatica validada com clang-tidy.
+- Analise estatica complementar validada com Cppcheck.
+- Teste automatizado executado com CTest: 1 teste aprovado de 1.
+- Diagnostico de memoria executado com Valgrind.
+- Valgrind encontrou zero erros e zero vazamentos de memoria.
+
+Comandos das principais verificacoes, executados na raiz do workspace:
+
+    ctest --test-dir app-01/build --output-on-failure
+
+    cppcheck --enable=all --std=c++20 \
+      --suppress=missingIncludeSystem \
+      -Iapp-01/include app-01/include app-01/src app-01/tests
+
+    valgrind --leak-check=full \
+      --error-exitcode=1 ./app-01/build/project_app
+
+Situacao final: o ambiente esta funcional e o app-01 pode ser usado como
+base para novos estudos e experimentos com C++ orientado a objetos.
